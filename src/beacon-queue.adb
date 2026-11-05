@@ -8,7 +8,8 @@ is
    procedure Push (Q : in out Queue_Type; Item : Element_Type) is
    begin
       Q.Buffer (Q.Tail) := Item;
-      Q.Tail := Next (Q.Tail);
+      -- BUG: Overwrite the oldest element: move Head past it (without changing Fill)
+      Q.Tail := (Q.Head + Q.Fill + 1) mod Depth;
       Q.Fill := Q.Fill + 1;
    end Push;
 
