@@ -50,10 +50,10 @@ that `Push_Dropping_Oldest` can remove only the oldest element.
 
 ## Delivery modes
 
-`Subscriber (Mode : Delivery_Mode)`. The mode is also a discriminant of
-the protected queue. Thus each subscriber has its own `Push` entry
-barrier: always open for `Best_Effort`, open when not full for
-`Reliable`.
+`Subscriber (Mode : Delivery_Mode)`. `Create_Subscriber` copies the mode
+into the protected queue of the subscriber. Thus each subscriber has its
+own `Push` entry barrier: always open for `Best_Effort`, open when not
+full for `Reliable`.
 
 - Reliable: `Publish` blocks on that subscriber until it has room.
   `Try_Publish` sets `Delivered` to False and goes to the next

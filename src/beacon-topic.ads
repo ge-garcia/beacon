@@ -117,7 +117,10 @@ private
 
    package Ring is new Beacon.Queue (Message_Type, Queue_Depth);
 
-   protected type Bounded_Queue (Mode : Delivery_Mode) is
+   protected type Bounded_Queue is
+      --  Sets the delivery mode. Create_Subscriber calls it once, before
+      --  the first Push.
+      procedure Set_Mode (M : Delivery_Mode);
       --  Push barrier: always open for Best_Effort. Open when not full
       --  for Reliable.
       entry Push (Msg : Message_Type);
@@ -127,6 +130,7 @@ private
       function Count return Natural;
       function Drop_Count return Natural;
    private
+      Mode  : Delivery_Mode := Reliable;
       Q     : Ring.Queue_Type := Ring.Empty_Queue;
       Drops : Natural := 0;
       --  Ring.Is_Full (Q) and Ring.Is_Empty (Q), for the barriers. Jorvik
@@ -139,7 +143,7 @@ private
    end Bounded_Queue;
 
    type Subscriber (Mode : Delivery_Mode) is limited record
-      Queue      : Bounded_Queue (Mode);
+      Queue      : Bounded_Queue;
       Registered : Boolean := False;
    end record;
 

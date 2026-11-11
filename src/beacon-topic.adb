@@ -6,6 +6,11 @@ package body Beacon.Topic is
 
    protected body Bounded_Queue is
 
+      procedure Set_Mode (M : Delivery_Mode) is
+      begin
+         Mode := M;
+      end Set_Mode;
+
       procedure Update_Barriers is
       begin
          Full  := Ring.Is_Full (Q);
@@ -126,6 +131,7 @@ package body Beacon.Topic is
    begin
       Registered := Registered + 1;
       Registry (Registered) := S'Unchecked_Access;
+      S.Queue.Set_Mode (S.Mode);
       S.Registered := True;
    end Create_Subscriber;
 
