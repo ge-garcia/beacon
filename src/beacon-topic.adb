@@ -4,6 +4,31 @@ package body Beacon.Topic is
    -- Bounded_Queue --
    -------------------
 
+   protected type Bounded_Queue is
+      --  Sets the delivery mode. Create_Subscriber calls it once, before
+      --  the first Push.
+      procedure Set_Mode (M : Delivery_Mode);
+      --  Push barrier: always open for Best_Effort. Open when not full
+      --  for Reliable.
+      entry Push (Msg : Message_Type);
+      procedure Try_Push (Msg : Message_Type; Accepted : out Boolean);
+      entry Pop (Msg : out Message_Type);
+      procedure Try_Pop (Msg : out Message_Type; Success : out Boolean);
+      function Count return Natural;
+      function Drop_Count return Natural;
+   private
+      Mode  : Delivery_Mode := Reliable;
+      Q     : Ring.Queue_Type := Ring.Empty_Queue;
+      Drops : Natural := 0;
+      --  Ring.Is_Full (Q) and Ring.Is_Empty (Q), for the barriers. Jorvik
+      --  (Pure_Barriers) does not let a barrier call a function.
+      Full  : Boolean := False;
+      Empty : Boolean := True;
+      --  Sets Full and Empty from Q. Each operation that changes Q must
+      --  call it last.
+      procedure Update_Barriers;
+   end Bounded_Queue;
+
    protected body Bounded_Queue is
 
       procedure Set_Mode (M : Delivery_Mode) is
@@ -75,12 +100,9 @@ package body Beacon.Topic is
    -- Registry --
    --------------
 
-   --  Fixed table. Create_Subscriber fills it at startup. The table is not
-   --  protected on purpose. See the package spec.
-   type Subscriber_Access is access all Subscriber;
-   type Registry_Array is array (1 .. Max_Subscribers) of Subscriber_Access;
-
-   Registry        : Registry_Array := [others => null];
+   --  Fixed table of queues. Create_Subscriber takes the next queue at
+   --  startup. The table is not protected on purpose. See the package spec.
+   Queues          : array (1 .. Max_Subscribers) of Bounded_Queue;
    Registered      : Natural := 0;
    Publisher_Taken : Boolean := False;
 
@@ -101,7 +123,7 @@ package body Beacon.Topic is
       pragma Unreferenced (P);  --  P is used only by the precondition
    begin
       for I in 1 .. Registered loop
-         Registry (I).Queue.Push (Msg);
+         Queues (I).Push (Msg);
       end loop;
    end Publish;
 
@@ -115,7 +137,7 @@ package body Beacon.Topic is
    begin
       Delivered := True;
       for I in 1 .. Registered loop
-         Registry (I).Queue.Try_Push (Msg, Accepted);
+         Queues (I).Try_Push (Msg, Accepted);
          Delivered := Delivered and Accepted;
       end loop;
    end Try_Publish;
@@ -125,19 +147,18 @@ package body Beacon.Topic is
    ----------------
 
    function Subscriber_Count return Natural is (Registered);
-   function Is_Registered (S : Subscriber) return Boolean is (S.Registered);
+   function Is_Registered (S : Subscriber) return Boolean is (S.Id /= 0);
 
-   procedure Create_Subscriber (S : aliased in out Subscriber) is
+   procedure Create_Subscriber (S : in out Subscriber) is
    begin
       Registered := Registered + 1;
-      Registry (Registered) := S'Unchecked_Access;
-      S.Queue.Set_Mode (S.Mode);
-      S.Registered := True;
+      Queues (Registered).Set_Mode (S.Mode);
+      S.Id := Registered;
    end Create_Subscriber;
 
    procedure Receive (S : in out Subscriber; Msg : out Message_Type) is
    begin
-      S.Queue.Pop (Msg);
+      Queues (S.Id).Pop (Msg);
    end Receive;
 
    procedure Try_Receive
@@ -145,10 +166,12 @@ package body Beacon.Topic is
       Msg     : out Message_Type;
       Success : out Boolean) is
    begin
-      S.Queue.Try_Pop (Msg, Success);
+      Queues (S.Id).Try_Pop (Msg, Success);
    end Try_Receive;
 
-   function Pending (S : Subscriber) return Natural is (S.Queue.Count);
-   function Dropped (S : Subscriber) return Natural is (S.Queue.Drop_Count);
+   function Pending (S : Subscriber) return Natural is
+     (if S.Id = 0 then 0 else Queues (S.Id).Count);
+   function Dropped (S : Subscriber) return Natural is
+     (if S.Id = 0 then 0 else Queues (S.Id).Drop_Count);
 
 end Beacon.Topic;

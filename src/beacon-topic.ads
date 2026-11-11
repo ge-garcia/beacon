@@ -7,7 +7,8 @@
 --  only Message_Type values. No other path exists (design rule 1).
 --
 --  Static model (design rule 4): each instantiation has a fixed table of
---  Max_Subscribers entries. Rules for the user:
+--  Max_Subscribers queues. The table uses memory for all of them, also
+--  when fewer subscribers register. Rules for the user:
 --    * Register each subscriber at startup, before the first Publish.
 --    * Register from one task only. Registration is not task-safe.
 --  After registration, Publish, Receive and the queries are task-safe.
@@ -81,11 +82,11 @@ package Beacon.Topic is
    --  True after Create_Subscriber has run on S.
    function Is_Registered (S : Subscriber) return Boolean;
 
-   --  Adds S to the registry. The registry keeps an access to S and does
-   --  not copy S. Thus S must exist until the last Publish. Declare S at
-   --  library level, or in the scope that contains the full run. If S
-   --  goes out of scope first, the registry holds a dangling access.
-   procedure Create_Subscriber (S : aliased in out Subscriber)
+   --  Gives S the next queue in the table. The table keeps the queue, and
+   --  S refers to it. If S goes out of scope, its queue stays in the table
+   --  and continues to receive messages. A Reliable queue then fills, and
+   --  Publish blocks.
+   procedure Create_Subscriber (S : in out Subscriber)
      with Pre  => Subscriber_Count < Max_Subscribers
                   and then not Is_Registered (S),
           Post => Subscriber_Count = Subscriber_Count'Old + 1
@@ -115,36 +116,15 @@ package Beacon.Topic is
 
 private
 
+   --  Ring is here, not in the body. The elaboration of the queue table in
+   --  the body needs the body of Ring. A nested instance in the body can
+   --  elaborate too late.
    package Ring is new Beacon.Queue (Message_Type, Queue_Depth);
 
-   protected type Bounded_Queue is
-      --  Sets the delivery mode. Create_Subscriber calls it once, before
-      --  the first Push.
-      procedure Set_Mode (M : Delivery_Mode);
-      --  Push barrier: always open for Best_Effort. Open when not full
-      --  for Reliable.
-      entry Push (Msg : Message_Type);
-      procedure Try_Push (Msg : Message_Type; Accepted : out Boolean);
-      entry Pop (Msg : out Message_Type);
-      procedure Try_Pop (Msg : out Message_Type; Success : out Boolean);
-      function Count return Natural;
-      function Drop_Count return Natural;
-   private
-      Mode  : Delivery_Mode := Reliable;
-      Q     : Ring.Queue_Type := Ring.Empty_Queue;
-      Drops : Natural := 0;
-      --  Ring.Is_Full (Q) and Ring.Is_Empty (Q), for the barriers. Jorvik
-      --  (Pure_Barriers) does not let a barrier call a function.
-      Full  : Boolean := False;
-      Empty : Boolean := True;
-      --  Sets Full and Empty from Q. Each operation that changes Q must
-      --  call it last.
-      procedure Update_Barriers;
-   end Bounded_Queue;
-
+   --  Id is the index of the queue of S in the table. Id = 0 means that S
+   --  is not registered.
    type Subscriber (Mode : Delivery_Mode) is limited record
-      Queue      : Bounded_Queue;
-      Registered : Boolean := False;
+      Id : Natural range 0 .. Max_Subscribers := 0;
    end record;
 
    type Publisher is limited record

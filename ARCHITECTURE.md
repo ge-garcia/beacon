@@ -91,9 +91,11 @@ not that every published message arrived.
 
 ## The registry
 
-The registry is a fixed array of `Max_Subscribers` access values.
-`Create_Subscriber` adds `S'Unchecked_Access` to it. The registry is not
-protected. Rules:
+The registry is a fixed array of `Max_Subscribers` protected queues.
+`Create_Subscriber` gives `S` the index of the next queue. The registry
+keeps no access value, so no access value can dangle. The array uses
+memory for all `Max_Subscribers` queues. The registry is not protected.
+Rules:
 
 - Register at startup, before the first `Publish`.
 - Register from one task only.

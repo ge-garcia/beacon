@@ -99,10 +99,10 @@ Read `ARCHITECTURE.md` before you change the code.
    shows the failure: its tasks wait on a `Go` entry before they publish.
 3. `Receive` blocks and has no timeout. Option A (current): keep this.
    Option B: add `Receive (S, Msg, Timeout, Success)`.
-4. The registry holds `Subscriber'Unchecked_Access`. If a subscriber is
-   declared in a scope that ends, the registry holds a dangling access.
-   Option A (current): accept this, with the rule "declare subscribers at
-   library level". Option B: change the design.
+4. The registry held `Subscriber'Unchecked_Access`, which could dangle.
+   Option B (done): the registry is a table of queues, and a subscriber
+   refers to one queue. If a subscriber goes out of scope, its queue
+   stays in the table.
 
 ## Build
 
