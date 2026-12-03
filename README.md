@@ -50,6 +50,7 @@ demo/telemetry-codecs        Serialize/Deserialize by overlay of a rep-claused r
 demo/inproc_demo             1 kHz sensor + 10 Hz controller, checks both modes, exits non-zero on failure
 demo/net_publisher           sends readings over UDP ...
 demo/net_subscriber          ... receives them, checks CRC, counts sequence gaps
+showcase/                    ambient light sensor, publishes changes greater than ±3%
 tests/                       queue, topic (including blocking and multi-topic load), wire, transport, bridge
 ```
 
@@ -101,8 +102,8 @@ Read `ARCHITECTURE.md` before you change the code.
 
 ## Build
 
-The project has five [Alire](https://alire.ada.dev) crates. The demo,
-test, proof and board crates pin the library by path.
+The project has six [Alire](https://alire.ada.dev) crates. The demo,
+showcase, test, proof and board crates pin the library by path.
 
 ```
 alr build                           # library, with src/net

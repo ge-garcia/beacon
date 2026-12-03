@@ -58,7 +58,7 @@ Production working files were not replaced by these temporary variants.
 
 ## Existing suites
 
-Run `alr test` from the repository root to build and run all ten executables.
+Run `alr test` from the repository root to build and run all eleven executables.
 The runner stops on the first failure or timeout.
 
 queue_tests, topic_tests, and wire_tests pass locally. This document does not
@@ -68,6 +68,7 @@ mean the full M4 coverage exit criterion is not yet satisfied.
 | Test | Behavior checked |
 | --- | --- |
 | `queue_tests` | FIFO wraparound, bounded fill, and drop-oldest behavior. |
+| `ambient_light_tests` | `AmbientLight` publishes calibrated readings from temporary files. Tests check exact decimal ±3% boundaries, changes just beyond them, accumulated changes, zero readings, and calibration changes. Missing or invalid input leaves the last published value unchanged. |
 | `topic_tests` | Typed fan-out, best-effort overflow, nonblocking operations, receive timeouts in both delivery modes, and a full Reliable queue blocking `Publish` until `Receive` frees a slot. |
 | `topic_load_tests` | Four independent topics publish concurrently; each Reliable subscriber receives every message in order with no drops after sustained backpressure. The duration defaults to two seconds and CI runs it for 15 seconds. A positive integer argument selects the duration in seconds. |
 | `wire_tests` | Wire encoding, decoding, CRC, and rejection of invalid frames. |

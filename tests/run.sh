@@ -5,6 +5,7 @@ CDPATH='' cd "$(dirname "$0")"
 alr -n build
 
 ./bin/queue_tests
+./bin/ambient_light_tests
 timeout 10s ./bin/topic_tests
 timeout 75s ./bin/topic_load_tests "${TOPIC_LOAD_SECONDS:-2}"
 ./bin/wire_tests
