@@ -35,6 +35,26 @@ Pass one positional argument to use another device directory or a test fixture:
 
 Stop each program with Ctrl+C.
 
+## Graph
+
+`ambient_light_graph.py` plots the readings that the subscriber prints.
+The script runs with [uv](https://docs.astral.sh/uv/).
+On the first run, uv downloads a Python that includes Tk.
+On the receiving device, pipe the subscriber output into the script:
+
+```sh
+./bin/ambient_light_subscriber | ./ambient_light_graph.py
+```
+
+Without uv, run the script with a Python 3 that has Tk 8.6 or later.
+On macOS, `/usr/bin/python3` uses Tk 8.5, which draws an empty window.
+
+The graph shows lux against receive time.
+The line holds each reading until the next reading, because the sensor publishes only changes.
+The slider sets the number of recent readings in the graph, from 2 to 120.
+Move the pointer over the graph to show the time and lux of the nearest reading.
+Close the window or press Ctrl+C to stop.
+
 ## Network settings
 
 Both programs default to multicast group `239.255.0.1` and UDP port `5000`.

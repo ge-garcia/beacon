@@ -1,8 +1,18 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.9"
+# dependencies = []
+#
+# [tool.uv]
+# # macOS /usr/bin/python3 uses Tk 8.5, which draws an empty window.
+# python-preference = "only-managed"
+# ///
 """Plot the lux readings that ambient_light_subscriber prints.
 
 Usage:
-    ./bin/ambient_light_subscriber | python3 ambient_light_graph.py
+    ./bin/ambient_light_subscriber | ./ambient_light_graph.py
+
+The shebang runs the script with uv. Without uv, use a Python with Tk 8.6 or later.
 """
 
 import collections
@@ -331,7 +341,7 @@ class Graph:
 def main():
     if sys.stdin.isatty():
         print(
-            "usage: ./bin/ambient_light_subscriber | python3 ambient_light_graph.py",
+            "usage: ./bin/ambient_light_subscriber | ./ambient_light_graph.py",
             file=sys.stderr,
         )
         return 2
