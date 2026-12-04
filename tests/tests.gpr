@@ -1,7 +1,7 @@
 with "beacon";
 
 project Tests is
-   for Source_Dirs use ("src");
+   for Source_Dirs use ("src", "../showcase/src");
    for Object_Dir use "obj";
    for Exec_Dir use "bin";
    for Create_Missing_Dirs use "True";
@@ -9,7 +9,8 @@ project Tests is
       ("queue_tests.adb", "topic_tests.adb", "topic_load_tests.adb",
        "wire_tests.adb", "transport_tests.adb", "bridge_tests.adb",
        "bridge_startup_tests.adb", "bridge_ingress_tests.adb",
-       "bridge_shutdown_tests.adb", "bridge_receive_shutdown_tests.adb");
+        "bridge_shutdown_tests.adb", "bridge_receive_shutdown_tests.adb",
+        "ambient_light_tests.adb", "ambient_light_codec_tests.adb");
 
    package Compiler is
       for Default_Switches ("Ada") use

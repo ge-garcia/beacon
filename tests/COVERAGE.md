@@ -21,7 +21,7 @@ transport and bridge suites exercise the reusable loopback transport.
 | Stop waits for in-flight Receive (#18) | bridge_receive_shutdown_tests | Tested |
 | Duplicate starts and restart after Stop are refused, both directions | Both shutdown tests | Tested |
 | Repeated Stop is safe | Ingress and shutdown tests | Tested |
-| Stop before any Start | Not covered | Pending |
+| Stop before any Start | ambient_light_network_tests.py (invalid endpoint cleanup) | Tested |
 | Worker exits through a transport/codec exception | Not covered | Pending |
 | Both directions running in one bridge instantiation | Not covered | Pending |
 | Reusable loopback transport integration | transport_tests and bridge_tests | Tested |
@@ -58,7 +58,8 @@ Production working files were not replaced by these temporary variants.
 
 ## Existing suites
 
-Run `alr test` from the repository root to build and run all ten executables.
+Run `alr test` from the repository root to build and run all twelve Ada executables.
+The runner also builds the showcase and runs the Python network integration test.
 The runner stops on the first failure or timeout.
 
 queue_tests, topic_tests, and wire_tests pass locally. This document does not
@@ -68,6 +69,9 @@ mean the full M4 coverage exit criterion is not yet satisfied.
 | Test | Behavior checked |
 | --- | --- |
 | `queue_tests` | FIFO wraparound, bounded fill, and drop-oldest behavior. |
+| `ambient_light_tests` | `AmbientLight` publishes calibrated readings from temporary files. Tests check exact decimal ±3% boundaries, changes just beyond them, accumulated changes, zero readings, and calibration changes. Missing or invalid input leaves the last published value unchanged. |
+| `ambient_light_codec_tests` | Independent binary64 big-endian vectors, exact finite round trips, shifted array bounds, inclusive last index, and zeroed buffer remainder. Invalid lengths, infinities, NaNs, and negative lux clear the output and validity flag. |
+| `ambient_light_network_tests.py` | Actual sensor and subscriber processes exchange calibrated initial and threshold-change readings on default and matching custom multicast endpoints. The sensor writes no stdout. Invalid arguments and sensor or subscriber errors after bridge startup exit promptly. |
 | `topic_tests` | Typed fan-out, best-effort overflow, nonblocking operations, receive timeouts in both delivery modes, and a full Reliable queue blocking `Publish` until `Receive` frees a slot. |
 | `topic_load_tests` | Four independent topics publish concurrently; each Reliable subscriber receives every message in order with no drops after sustained backpressure. The duration defaults to two seconds and CI runs it for 15 seconds. A positive integer argument selects the duration in seconds. |
 | `wire_tests` | Wire encoding, decoding, CRC, and rejection of invalid frames. |

@@ -43,6 +43,9 @@ jobs:
           cd demo
           alr -n build
           ./bin/inproc_demo
+      - name: Build the ambient light showcase
+        working-directory: showcase
+        run: alr -n build
       - name: UDP demo, two processes on loopback
         run: |
           cd demo
