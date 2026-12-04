@@ -1,6 +1,6 @@
 name = "beacon_showcase"
 description = "Beacon ambient light sensor showcase"
-executables = ["ambient_light_sensor"]
+executables = ["ambient_light_sensor", "ambient_light_subscriber"]
 version = "0.1.0-dev"
 authors = ["Olivier Henley"]
 maintainers = ["Olivier Henley <henley@adacore.com>"]

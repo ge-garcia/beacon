@@ -1,19 +1,26 @@
 # Ambient light showcase
 
 The showcase reads a Linux Industrial I/O ambient light sensor every 500 ms. It
-then publishes lux readings on the typed `AmbientLight` topic. An in-process
-Reliable subscriber prints each published reading with the `AmbientLight:`
-prefix.
+then publishes lux readings on the typed `AmbientLight` topic.
+A UDP multicast bridge forwards publications to other processes or devices.
+The separate `ambient_light_subscriber` binary prints received readings to
+standard output with the `AmbientLight:` prefix.
 
 ## Run
 
-1. Build the showcase from this directory:
+1. Build the showcase on each device from this directory:
 
    ```sh
    alr -n build
    ```
 
-2. Run the sensor:
+2. Start the subscriber on the receiving device:
+
+   ```sh
+   ./bin/ambient_light_subscriber
+   ```
+
+3. Start the sensor on the sensor device:
 
    ```sh
    ./bin/ambient_light_sensor
@@ -26,7 +33,37 @@ Pass one positional argument to use another device directory or a test fixture:
 ./bin/ambient_light_sensor /path/to/device
 ```
 
-Stop the program with Ctrl+C.
+Stop each program with Ctrl+C.
+
+## Network settings
+
+Both programs default to multicast group `239.255.0.1` and UDP port `5000`.
+The wire topic ID is `3`.
+
+Pass the same group and port to both programs to use another endpoint:
+
+```sh
+# Receiving device:
+./bin/ambient_light_subscriber 239.255.0.2 5001
+
+# Sensor device:
+./bin/ambient_light_sensor /sys/bus/iio/devices/iio:device0 239.255.0.2 5001
+```
+
+The group must be an IPv4 multicast address.
+The port must be in `1 .. 65535`.
+Each receiver must use the same payload format and topic ID.
+The payload contains one IEEE 754 binary64 lux value in network byte order.
+The receiver rejects negative, nonfinite, or incorrectly sized payloads.
+
+Both local subscriber queues use `Best_Effort`.
+The subscriber receives only new publications; it does not request the current reading.
+Start the subscriber first to receive the sensor's initial publication.
+A later subscriber waits for the next change greater than 3%.
+
+The sensor does not print readings.
+The subscriber writes its startup message and errors to standard error.
+Only received lux readings go to standard output.
 
 ## Readings
 
@@ -61,4 +98,4 @@ Suppressed readings do not change the baseline.
 A positive reading after a zero baseline publishes.
 Repeated zero readings do not publish.
 
-The showcase uses one task and no UDP transport.
+Each program uses a bridge worker task in addition to its main task.

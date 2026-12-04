@@ -10,7 +10,7 @@ project Tests is
        "wire_tests.adb", "transport_tests.adb", "bridge_tests.adb",
        "bridge_startup_tests.adb", "bridge_ingress_tests.adb",
         "bridge_shutdown_tests.adb", "bridge_receive_shutdown_tests.adb",
-        "ambient_light_tests.adb");
+        "ambient_light_tests.adb", "ambient_light_codec_tests.adb");
 
    package Compiler is
       for Default_Switches ("Ada") use
